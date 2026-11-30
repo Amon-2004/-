@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>食品标签过敏原与需关注添加剂速查器</title>
+<style>
+  :root{
+    --bg:#f5f7f9;
+    --surface:#ffffff;
+    --surface-2:#f8fafc;
+    --border:#d9e0e6;
+    --text:#1b2730;
+    --muted:#5d6b76;
+    --accent:#2563eb;
+    --allergen:#fff2b8;
+    --allergen-line:#d9a400;
+    --additive:#dbeafe;
+    --additive-line:#3b82f6;
+    --claim:#fff0d8;
+    --claim-line:#e58a1f;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px;
+    line-height:1.6;
+  }
+  .site-header{background:var(--surface);border-bottom:1px solid var(--border);padding:20px 20px 18px}
+  .wrap,.layout,footer{max-width:1180px;margin-left:auto;margin-right:auto}
+  h1{font-size:21px;margin:0 0 4px;letter-spacing:.2px}
+  .subtitle{color:var(--muted);margin:0;font-size:13px}
+  .header-note{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:3px 10px}
+  .layout{padding:18px 20px 8px;display:grid;grid-template-columns:minmax(320px,.9fr) minmax(420px,1.1fr);gap:18px;align-items:start}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px}
+  .panel h2{font-size:15px;margin:0 0 4px}
+  .panel-hint{font-size:12px;color:var(--muted);margin:0 0 12px}
+  .section-label{font-size:12px;font-weight:600;color:var(--muted);margin:16px 0 6px;letter-spacing:.3px}
+  textarea{
+    width:100%;min-height:210px;resize:vertical;
+    border:1px solid var(--border);border-radius:8px;
+    padding:12px;background:#fff;color:var(--text);
+    font-size:14px;line-height:1.75;font-family:inherit;
+  }
+  textarea:focus{outline:2px solid #bfd3ff;outline-offset:0;border-color:var(--accent)}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  button{
+    font-family:inherit;font-size:13px;cursor:pointer;
+    border:1px solid var(--border);border-radius:7px;
+    padding:8px 14px;background:#fff;color:var(--text);
+    transition:background .15s,border-color .15s;
+  }
+  button:hover{background:var(--surface-2);border-color:#b9c6d0}
+  button:focus-visible{outline:2px solid #bfd3ff;outline-offset:2px}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn-primary:hover{background:#1d4ed8;border-color:#1d4ed8}
+  .btn-small{padding:6px 10px;font-size:12px}
+  .hint{min-height:20px;color:var(--muted);font-size:12px;margin-top:8px}
+  .callout{font-size:12px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--border);border-radius:7px;padding:8px 10px;margin-top:12px}
+  .dropzone{
+    border:1.5px dashed #b8c6d2;border-radius:9px;background:#fbfdff;
+    padding:14px 12px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s;
+  }
+  .dropzone:hover,.dropzone.dragover{background:#eef4ff;border-color:var(--accent)}
+  .dropzone:focus-visible{outline:2px solid #bfd3ff;outline-offset:2px}
+  .drop-icon{display:block;font-size:20px;line-height:1.2;color:var(--accent)}
+  .drop-main{font-size:13px;font-weight:600}
+  .drop-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  #fileInput{display:none}
+  .thumb-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .thumb{width:56px;height:56px;object-fit:cover;border:1px solid var(--border);border-radius:6px;background:#fff}
+  .thumb-meta{font-size:12px;color:var(--muted);min-width:0}
+  .thumb-meta strong{display:block;color:var(--text);font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ocr-box{margin-top:10px}
+  .ocr-line{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+  .progress-track{height:6px;border-radius:999px;background:#e6ecf2;overflow:hidden;margin-top:6px}
+  .progress-fill{height:100%;width:0;background:var(--accent);transition:width .2s}
+  .ocr-error{font-size:12px;color:#b42318;background:#fff5f4;border:1px solid #ffd4cf;border-radius:7px;padding:8px 10px;margin-top:8px}
+  .ocr-ok{font-size:12px;color:#166534;background:#f0fdf4;border:1px solid #bbe8c8;border-radius:7px;padding:8px 10px;margin-top:8px}
+  .engine{font-size:12px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .engine button{padding:3px 9px;font-size:11px}
+  .engine button:disabled{opacity:.6;cursor:not-allowed}
+  .preview{
+    white-space:pre-wrap;word-break:break-word;
+    background:var(--surface-2);border:1px solid var(--border);border-radius:8px;
+    padding:12px;min-height:90px;max-height:250px;overflow:auto;
+    font-size:13px;line-height:1.85;
+  }
+  .hl{border-radius:3px;padding:1px 0}
+  .hl.allergen{background:var(--allergen);box-shadow:inset 0 -2px 0 var(--allergen-line)}
+  .hl.additive{background:var(--additive);box-shadow:inset 0 -2px 0 var(--additive-line)}
+  .hl.claim{background:var(--claim);border-bottom:2px dashed var(--claim-line)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+  .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid rgba(0,0,0,.08)}
+  .sw-a{background:var(--allergen)}
+  .sw-b{background:var(--additive)}
+  .sw-c{background:var(--claim);border-bottom:2px dashed var(--claim-line)}
+  .summary{font-size:12px;color:var(--muted);margin:12px 0 6px}
+  .block-title{font-size:13px;font-weight:600;margin:18px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+  .result-card{border:1px solid var(--border);border-radius:8px;padding:11px 12px;margin-bottom:9px;background:#fff}
+  .card-title{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .card-title h4{margin:0;font-size:14px}
+  .badge{font-size:11px;color:#1d4ed8;background:#eaf1ff;border:1px solid #bfd3ff;border-radius:999px;padding:1px 8px;white-space:nowrap}
+  .badge-claim{color:#9a5b00;background:#fff4e3;border-color:#f3cf9a}
+  .kv{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:4px 0;border-top:1px dashed #edf0f3;font-size:13px}
+  .kv .k{color:var(--muted)}
+  .kv .v{word-break:break-word}
+  .words{color:#1d4ed8;font-weight:600}
+  .notice{border:1px solid var(--border);border-left:3px solid var(--border);border-radius:7px;padding:9px 11px;margin-bottom:8px;background:#fff;font-size:13px}
+  .notice.claim{border-left-color:var(--claim-line);background:#fffcf6}
+  .notice strong{font-weight:600}
+  .notice p{margin:2px 0 0;color:var(--muted);font-size:12px}
+  .empty{color:var(--muted);font-size:13px;padding:8px 0}
+  .muted{color:var(--muted)}
+  .disclaimer{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--muted);margin-top:16px}
+  footer{padding:4px 20px 28px;font-size:12px;color:var(--muted)}
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);
+    opacity:0;pointer-events:none;background:#1f2937;color:#fff;
+    padding:9px 16px;border-radius:8px;transition:.2s;z-index:10;font-size:13px;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <h1>食品标签过敏原与需关注添加剂速查器</h1>
+    <p class="subtitle">上传标签图片在本地 OCR 识别，或手动粘贴/编辑文字；按内置词库做规则匹配，不做法规判定。</p>
+    <div class="header-note">
+      <span class="chip">课程演示用简化规则，请以标签原文和现行法规为准</span>
+      <span class="chip">仅供课程演示和信息参考</span>
+      <span class="chip">图片与文字仅在浏览器本地处理</span>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- 输入区 -->
+  <section class="panel" aria-label="标签文字输入">
+    <h2>1. 图片识别 / 标签文字</h2>
+    <p class="panel-hint">上传图片后在本地 OCR 识别；也可直接粘贴或手工输入配料表与过敏原提示。</p>
+
+    <div class="section-label">上传标签图片（可选）</div>
+    <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="点击选择或拖拽上传标签图片">
+      <span class="drop-icon">+</span>
+      <div class="drop-main">点击选择图片，或拖拽到此处</div>
+      <div class="drop-sub">支持 JPG / PNG / WEBP；图片只在当前浏览器读取</div>
+    </div>
+    <input id="fileInput" type="file" accept="image/*" aria-label="选择标签图片">
+
+    <div id="thumbRow" class="thumb-row" hidden>
+      <img id="thumb" class="thumb" alt="已选择的标签图片">
+      <div class="thumb-meta"><strong id="fileName"></strong><span id="fileMeta"></span></div>
+    </div>
+
+    <div id="ocrBox" class="ocr-box" hidden>
+      <div class="ocr-line"><span id="ocrStatus">准备中…</span><span id="ocrPercent"></span></div>
+      <div class="progress-track"><div id="ocrFill" class="progress-fill"></div></div>
+    </div>
+    <div id="ocrMessage"></div>
+    <div class="engine">OCR 引擎：<span id="engineState">检测中…</span><button id="btnRetryEngine" class="btn-small" type="button" hidden>重试加载</button></div>
+
+    <label class="section-label" for="labelText">标签原文（可编辑）</label>
+    <textarea id="labelText" placeholder="例如：配料：小麦粉、白砂糖、乳粉、花生碎、大豆分离蛋白、柠檬黄、亚硝酸钠。过敏原提示：含有麸质谷物、乳制品、花生、大豆。"></textarea>
+
+    <div class="btn-row">
+      <button id="btnAnalyze" class="btn-primary" type="button">分析</button>
+      <button id="btnClear" type="button">清空</button>
+    </div>
+    <div class="btn-row">
+      <button id="btnExample" class="btn-small" type="button">示例标签</button>
+      <button id="btnNegative" class="btn-small" type="button">否定声称示例</button>
+    </div>
+    <div id="hint" class="hint" role="status" aria-live="polite"></div>
+
+    <div class="callout">OCR 使用 Tesseract.js CDN（chi_sim+eng）；首次识别需下载语言包。CDN 不可用或识别失败时，可直接手动粘贴文字，分析功能不受影响。</div>
+
+    <div class="disclaimer">
+      <strong>免责声明：</strong>本工具仅供课程演示和信息参考，不能替代标签原文、专业医生建议或法规判定。输出结果仅为词库文字匹配，不作“合格/不合格”“有毒/无害”“能不能吃”等结论。
+    </div>
+  </section>
+
+  <!-- 输出区 -->
+  <section class="panel" aria-label="分析结果">
+    <h2>2. 分析结果</h2>
+    <p class="panel-hint">修改文字后会自动重新分析，也可再次点击“分析”。</p>
+
+    <div class="section-label">高亮预览</div>
+    <div id="preview" class="preview"><span class="muted">（暂无文本）</span></div>
+    <div class="legend">
+      <span><i class="swatch sw-a"></i>过敏原命中</span>
+      <span><i class="swatch sw-b"></i>需关注添加剂</span>
+      <span><i class="swatch sw-c"></i>声称待核实</span>
+    </div>
+
+    <div id="results" hidden>
+      <div id="summary" class="summary"></div>
+
+      <div class="block-title">A. 过敏原命中</div>
+      <div id="allergenResults"></div>
+
+      <div class="block-title">B. 需关注添加剂</div>
+      <div id="additiveResults"></div>
+
+      <div class="block-title">C. 未识别 / 提醒</div>
+      <div id="noticeResults"></div>
+    </div>
+
+    <div id="emptyState" class="empty">点击“分析”后，结果会显示在这里。</div>
+  </section>
+</main>
+
+<footer>
+  隐私说明：本页为纯静态网页，图片在浏览器内压缩后直接交给本地 OCR 引擎处理，图片与文字均不上传服务器、不写入数据库、不调用大模型接口；OCR 语言包从公共 CDN 下载。<br>
+  依据说明：课程演示用简化规则，请以标签原文和现行法规为准。
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" onerror="window.__tessLoadFailed=true"></script>
+<script>
+'use strict';
+
+/* =========================================================
+   1. 数据区：内置词库（解释与建议只能来自这里的字段）
+   ========================================================= */
+
+const allergens = [
+  {
+    id: 'gluten',
+    name: '含麸质谷物',
+    aliases: ['小麦', '小麦粉', '全麦粉', '麸质', '大麦', '黑麦', '燕麦'],
+    explanation: '课程演示词库将小麦、小麦粉、全麦粉、麸质、大麦、黑麦、燕麦归为“含麸质谷物”类别；是否标示需以标签原文和现行法规为准。',
+    advice: '对麸质敏感的人群请核对配料表和过敏原提示；本工具仅作文字匹配，不作医学或法规判定。'
+  },
+  {
+    id: 'crustacean',
+    name: '甲壳类',
+    aliases: ['虾', '蟹', '甲壳类'],
+    explanation: '课程演示词库将虾、蟹及甲壳类相关配料归为“甲壳类”类别。',
+    advice: '如有相关饮食限制，请核对配料表与过敏原提示；本工具不作食用建议判定。'
+  },
+  {
+    id: 'fish',
+    name: '鱼类',
+    aliases: ['鱼', '鱼肉', '鱼粉'],
+    explanation: '课程演示词库将鱼、鱼肉、鱼粉等归为“鱼类”类别。',
+    advice: '请核对标签原文中的具体配料名称；本工具仅提示文字命中。'
+  },
+  {
+    id: 'egg',
+    name: '蛋类',
+    aliases: ['蛋', '鸡蛋', '蛋清', '蛋黄', '卵清蛋白'],
+    explanation: '课程演示词库将蛋、鸡蛋、蛋清、蛋黄、卵清蛋白归为“蛋类”类别。',
+    advice: '对蛋类敏感的人群请核对配料表与过敏原提示；本工具不作医学判定。'
+  },
+  {
+    id: 'peanut',
+    name: '花生',
+    aliases: ['花生', '花生粉', '花生酱'],
+    explanation: '课程演示词库将花生、花生粉、花生酱归为“花生”类别。',
+    advice: '请核对标签原文；本工具仅为课程演示的文字匹配结果。'
+  },
+  {
+    id: 'soy',
+    name: '大豆',
+    aliases: ['大豆', '黄豆', '豆粕', '大豆分离蛋白', '酱油'],
+    explanation: '课程演示词库将大豆、黄豆、豆粕、大豆分离蛋白等归为“大豆”类别；酱油可能含大豆/小麦，需核对标签。',
+    advice: '对大豆敏感的人群请核对配料表与过敏原提示；酱油等复合配料请以标签原文为准。'
+  },
+  {
+    id: 'milk',
+    name: '乳及乳制品',
+    aliases: ['乳', '奶', '乳粉', '奶粉', '乳清', '酪蛋白', '乳糖', '黄油', '奶油'],
+    explanation: '课程演示词库将乳、奶、乳粉、奶粉、乳清、酪蛋白、乳糖、黄油、奶油归为“乳及乳制品”类别。',
+    advice: '请核对标签原文中的具体配料与过敏原提示；本工具不作医学或法规判定。'
+  },
+  {
+    id: 'nuts',
+    name: '坚果',
+    aliases: ['杏仁', '腰果', '核桃', '榛子', '开心果', '夏威夷果'],
+    explanation: '课程演示词库将杏仁、腰果、核桃、榛子、开心果、夏威夷果归为“坚果”类别。',
+    advice: '请核对标签原文中的坚果种类；本工具仅作文字匹配提示。'
+  }
+];
+
+const additives = [
+  {
+    id: 'nitrite',
+    name: '亚硝酸盐',
+    aliases: ['亚硝酸钠', '亚硝酸钾', '亚硝酸盐'],
+    category: '护色剂',
+    explanation: '该成分属于护色剂，按现行标准限量使用；对相关成分敏感的人群可关注标签。',
+    advice: '请核对标签中的具体名称与配料表；本工具不对安全性或适用性作判定。'
+  },
+  {
+    id: 'benzoate',
+    name: '苯甲酸及其盐',
+    aliases: ['苯甲酸', '苯甲酸钠'],
+    category: '防腐剂',
+    explanation: '该成分属于防腐剂，按现行标准限量使用；对相关成分敏感的人群可关注标签。',
+    advice: '请核对标签中的具体名称与配料表；本工具不对安全性或适用性作判定。'
+  },
+  {
+    id: 'sorbate',
+    name: '山梨酸及其盐',
+    aliases: ['山梨酸', '山梨酸钾'],
+    category: '防腐剂',
+    explanation: '该成分属于防腐剂，按现行标准限量使用；对相关成分敏感的人群可关注标签。',
+    advice: '请核对标签中的具体名称与配料表；本工具不对安全性或适用性作判定。'
+  },
+  {
+    id: 'aspartame',
+    name: '阿斯巴甜',
+    aliases: ['阿斯巴甜'],
+    category: '甜味剂',
+    explanation: '该成分属于甜味剂，按现行标准限量使用；对相关成分敏感或需限制苯丙氨酸摄入的人群可关注标签。',
+    advice: '请核对标签中的具体名称与配料表；本工具不对安全性或适用性作判定。'
+  },
+  {
+    id: 'acesulfame',
+    name: '安赛蜜',
+    aliases: ['安赛蜜', '乙酰磺胺酸钾'],
+    category: '甜味剂',
+    explanation: '该成分属于甜味剂，按现行标准限量使用；对相关成分敏感的人群可关注标签。',
+    advice: '请核对标签中的具体名称与配料表；本工具不对安全性或适用性作判定。'
+  },
+  {
+    id: 'saccharin',
+    name: '糖精钠',
+    aliases: ['糖精钠', '糖精'],
+    category: '甜味剂',
+    explanation: '该成分属于甜味剂，按现行标准限量使用；对相关成分敏感的人群可关注标签。',
+    advice: '请核对标签中的具体名称与配料表；本工具不对安全性或适用性作判定。'
+  },
+  {
+    id: 'sunset-yellow',
+    name: '日落黄',
+    aliases: ['日落黄'],
+    category: '着色剂',
+    explanation: '该成分属于着色剂，按现行标准限量使用；对相关成分敏感的人群可关注标签。',
+    advice: '请核对标签中的具体名称与配料表；本工具不对安全性或适用性作判定。'
+  },
+  {
+    id: 'tartrazine',
+    name: '柠檬黄',
+    aliases: ['柠檬黄'],
+    category: '着色剂',
+    explanation: '该成分属于着色剂，按现行标准限量使用；对相关成分敏感的人群可关注标签。',
+    advice: '请核对标签中的具体名称与配料表；本工具不对安全性或适用性作判定。'
+  },
+  {
+    id: 'ponceau',
+    name: '胭脂红',
+    aliases: ['胭脂红'],
+    category: '着色剂',
+    explanation: '该成分属于着色剂，按现行标准限量使用；对相关成分敏感的人群可关注标签。',
+    advice: '请核对标签中的具体名称与配料表；本工具不对安全性或适用性作判定。'
+  },
+  {
+    id: 'brilliant-blue',
+    name: '亮蓝',
+    aliases: ['亮蓝'],
+    category: '着色剂',
+    explanation: '该成分属于着色剂，按现行标准限量使用；对相关成分敏感的人群可关注标签。',
+    advice: '请核对标签中的具体名称与配料表；本工具不对安全性或适用性作判定。'
+  },
+  {
+    id: 'tbhq',
+    name: 'TBHQ',
+    aliases: ['TBHQ', '特丁基对苯二酚'],
+    category: '抗氧化剂',
+    explanation: '该成分属于抗氧化剂，按现行标准限量使用；对相关成分敏感的人群可关注标签。',
+    advice: '请核对标签中的具体名称与配料表；本工具不对安全性或适用性作判定。'
+  },
+  {
+    id: 'bha',
+    name: 'BHA',
+    aliases: ['BHA', '丁基羟基茴香醚'],
+    category: '抗氧化剂',
+    explanation: '该成分属于抗氧化剂，按现行标准限量使用；对相关成分敏感的人群可关注标签。',
+    advice: '请核对标签中的具体名称与配料表；本工具不对安全性或适用性作判定。'
+  },
+  {
+    id: 'bht',
+    name: 'BHT',
+    aliases: ['BHT', '二丁基羟基甲苯'],
+    category: '抗氧化剂',
+    explanation: '该成分属于抗氧化剂，按现行标准限量使用；对相关成分敏感的人群可关注标签。',
+    advice: '请核对标签中的具体名称与配料表；本工具不对安全性或适用性作判定。'
+  }
+];
+
+const NEGATION_TOKENS = ['不含', '无', '未添加', '0添加', '零添加', '不添加', '未检出'];
+const NEG_WINDOW = 8;
+
+const EXAMPLES = {
+  basic: '配料：小麦粉、白砂糖、植物油、乳粉、花生碎、大豆分离蛋白、食用盐、柠檬黄、亚硝酸钠。过敏原提示：含有麸质谷物、乳制品、花生、大豆。',
+  negative: '本品不含乳，无麸质。配料：大米、水、白砂糖。'
+};
+
+
+/* =========================================================
+   2. 工具函数
+   ========================================================= */
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+// 规范化：全角转半角、空白折叠、去零宽字符；map 保留每个规范化字符对应的原文位置
+function normalizeText(raw) {
+  const chars = [];
+  const map = [];
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    const code = ch.charCodeAt(0);
+    if (code === 0x200B || code === 0xFEFF) continue;
+    let out = ch;
+    if (code >= 0xFF01 && code <= 0xFF5E) out = String.fromCharCode(code - 0xFEE0);
+    else if (code === 0x3000) out = ' ';
+    else if (/\s/.test(ch)) out = ' ';
+    if (out === ' ' && chars.length && chars[chars.length - 1] === ' ') {
+      map[map.length - 1].e = i + 1;
+      continue;
+    }
+    chars.push(out);
+    map.push({ s: i, e: i + 1 });
+  }
+  return { text: chars.join(''), map };
+}
+
+function isLatinNeedle(needle) {
+  return /^[a-z0-9]+$/.test(needle);
+}
+
+function hasBoundary(text, start, end) {
+  const before = start > 0 ? text[start - 1] : '';
+  const after = end < text.length ? text[end] : '';
+  return !/[a-z0-9]/.test(before) && !/[a-z0-9]/.test(after);
+}
+
+// 在匹配词前 8 个字符内找否定词，取最靠近匹配词的一个
+function findNegation(lower, start) {
+  const windowStart = Math.max(0, start - NEG_WINDOW);
+  const prefix = lower.slice(windowStart, start);
+  let best = null;
+  for (const token of NEGATION_TOKENS) {
+    const t = token.toLowerCase();
+    const i = prefix.lastIndexOf(t);
+    if (i >= 0 && (!best || i > best.i)) best = { i, token };
+  }
+  return best ? { token: best.token, at: windowStart + best.i } : null;
+}
+
+
+/* =========================================================
+   3. 匹配函数
+   ========================================================= */
+
+function collectCandidates(normText, entries, type) {
+  const found = [];
+  const lower = normText.toLowerCase();
+  for (const entry of entries) {
+    for (const alias of entry.aliases) {
+      const needle = String(alias).toLowerCase();
+      if (!needle) continue;
+      let from = 0;
+      while (from + needle.length <= lower.length) {
+        const idx = lower.indexOf(needle, from);
+        if (idx < 0) break;
+        const end = idx + needle.length;
+        if (isLatinNeedle(needle) && !hasBoundary(lower, idx, end)) {
+          from = idx + 1;
+          continue;
+        }
+        found.push({ start: idx, end, length: needle.length, type, entry, alias });
+        from = idx + 1;
+      }
+    }
+  }
+  return found;
+}
+
+function matchText(raw) {
+  const norm = normalizeText(raw);
+  const candidates = [
+    ...collectCandidates(norm.text, allergens, 'allergen'),
+    ...collectCandidates(norm.text, additives, 'additive')
+  ];
+
+  // 同一起点先取最长别名；再全局贪心，避免重复命中同一位置
+  candidates.sort(function (a, b) {
+    return a.start - b.start || b.length - a.length || (a.type < b.type ? -1 : 1);
+  });
+  const accepted = [];
+  for (const c of candidates) {
+    let overlapped = false;
+    for (const x of accepted) {
+      if (c.start < x.end && x.start < c.end) { overlapped = true; break; }
+    }
+    if (!overlapped) accepted.push(c);
+  }
+
+  const lower = norm.text.toLowerCase();
+  return accepted.map(function (c) {
+    const neg = findNegation(lower, c.start);
+    const originalStart = norm.map[c.start].s;
+    const originalEnd = norm.map[c.end - 1].e;
+    const word = raw.slice(originalStart, originalEnd);
+    return {
+      start: c.start,
+      end: c.end,
+      type: c.type,
+      entry: c.entry,
+      alias: c.alias,
+      negated: !!neg,
+      negToken: neg ? neg.token : '',
+      originalStart: originalStart,
+      originalEnd: originalEnd,
+      word: word,
+      claim: neg ? neg.token + word : ''
+    };
+  });
+}
+
+// 阳性命中按词库条目合并（同类别多个别名只出一张卡片）
+function groupPositive(matches, type) {
+  const groups = new Map();
+  for (const m of matches) {
+    if (m.type !== type || m.negated) continue;
+    if (!groups.has(m.entry.id)) groups.set(m.entry.id, { entry: m.entry, words: [] });
+    const g = groups.get(m.entry.id);
+    if (g.words.indexOf(m.word) === -1) g.words.push(m.word);
+  }
+  return Array.from(groups.values());
+}
+
+
+/* =========================================================
+   4. 渲染函数
+   ========================================================= */
+
+function ruleBadge() {
+  return '<span class="badge">规则匹配</span>';
+}
+
+function kv(label, value, extraClass) {
+  return '<div class="kv"><span class="k">' + label + '</span><span class="v ' +
+    (extraClass || '') + '">' + value + '</span></div>';
+}
+
+function allergenCard(group) {
+  const e = group.entry;
+  const words = group.words.map(escapeHtml).join('、');
+  const aliases = e.aliases.map(escapeHtml).join('、');
+  return '<article class="result-card">' +
+    '<div class="card-title">' + ruleBadge() + '<h4>' + escapeHtml(e.name) + '</h4></div>' +
+    kv('命中原文', words, 'words') +
+    kv('词库别名', aliases) +
+    kv('依据说明', escapeHtml(e.explanation)) +
+    kv('建议', escapeHtml(e.advice)) +
+    '</article>';
+}
+
+function additiveCard(group) {
+  const e = group.entry;
+  const words = group.words.map(escapeHtml).join('、');
+  const aliases = e.aliases.map(escapeHtml).join('、');
+  return '<article class="result-card">' +
+    '<div class="card-title">' + ruleBadge() + '<h4>' + escapeHtml(e.name) + '</h4></div>' +
+    kv('类别', escapeHtml(e.category)) +
+    kv('命中原文', words, 'words') +
+    kv('词库别名', aliases) +
+    kv('依据说明', escapeHtml(e.explanation)) +
+    kv('建议', escapeHtml(e.advice)) +
+    '</article>';
+}
+
+function noticeBlock(title, body, cls) {
+  return '<div class="notice ' + (cls || '') + '"><strong>' + title + '</strong>' + body + '</div>';
+}
+
+function renderNotices(raw, matches, allergenGroups) {
+  const html = [];
+
+  // 否定声称：单列，不进入阳性结果
+  const negated = [];
+  const seen = new Set();
+  for (const m of matches) {
+    if (!m.negated) continue;
+    const key = m.claim + '|' + m.entry.id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    negated.push(m);
+  }
+  if (negated.length) {
+    for (const m of negated) {
+      html.push(noticeBlock(
+        '声称待核实：' + escapeHtml(m.claim),
+        '<p>匹配词「' + escapeHtml(m.word) + '」属于词库条目「' + escapeHtml(m.entry.name) +
+        '」。检测到否定语境，标记为“声称待核实”，不作为阳性命中；请核对标签原文和配料表。</p>',
+        'claim'
+      ));
+    }
+  } else {
+    html.push('<div class="empty">未检测到否定声称。</div>');
+  }
+
+  // 未命中提醒：只说明文字匹配结果，不暗示产品不含
+  const hitIds = new Set(allergenGroups.map(function (g) { return g.entry.id; }));
+  const missed = allergens.filter(function (a) { return !hitIds.has(a.id); });
+  if (missed.length) {
+    html.push(noticeBlock(
+      '本次文字匹配未命中',
+      '<p>' + missed.map(function (a) { return escapeHtml(a.name); }).join('、') +
+      '。仅表示未在输入文字中找到对应词，不代表产品不含该成分，请人工核对。</p>'
+    ));
+  } else {
+    html.push(noticeBlock('本次文字匹配', '<p>词库中所有过敏原类别均出现文字命中；这不代表对产品的完整判定。</p>'));
+  }
+
+  // 建议人工核对项
+  const reviews = [];
+  const soy = allergens.find(function (a) { return a.id === 'soy'; });
+  for (const m of matches) {
+    if (!m.negated && m.word === '酱油' && soy) {
+      reviews.push({ title: '酱油（复合配料）', detail: soy.explanation });
+    }
+  }
+  if (/可能含|同线|共线|交叉|微量|痕量/.test(raw)) {
+    reviews.push({
+      title: '标签提示语',
+      detail: '文本中出现“可能含 / 同线生产 / 交叉接触 / 微量”等表述，请人工核对标签原文。'
+    });
+  }
+  if (!matches.length) {
+    reviews.push({ title: '未匹配到词库条目', detail: '可能是文字不完整或配料未收录，请人工核对。' });
+  }
+  if (reviews.length) {
+    for (const r of reviews) {
+      html.push(noticeBlock('建议人工核对：' + escapeHtml(r.title), '<p>' + escapeHtml(r.detail) + '</p>'));
+    }
+  } else {
+    html.push('<div class="empty">暂无额外人工核对项。</div>');
+  }
+
+  return html.join('');
+}
+
+// 高亮预览：按优先级处理重叠，否定声称优先于普通命中
+function renderPreview(raw, ranges) {
+  const priority = { claim: 3, additive: 2, allergen: 1 };
+  const sorted = ranges.slice().sort(function (a, b) {
+    return (priority[b.cls] - priority[a.cls]) || a.start - b.start || (b.end - a.end);
+  });
+  const accepted = [];
+  for (const r of sorted) {
+    let ok = true;
+    for (const a of accepted) {
+      if (r.start < a.end && a.start < r.end) { ok = false; break; }
+    }
+    if (ok) accepted.push(r);
+  }
+  accepted.sort(function (a, b) { return a.start - b.start; });
+
+  let html = '';
+  let cursor = 0;
+  for (const r of accepted) {
+    if (r.start > cursor) html += escapeHtml(raw.slice(cursor, r.start));
+    const text = raw.slice(Math.max(cursor, r.start), r.end);
+    html += '<span class="hl ' + r.cls + '" title="' + escapeHtml(r.title) + '">' +
+      escapeHtml(text) + '</span>';
+    cursor = Math.max(cursor, r.end);
+  }
+  html += escapeHtml(raw.slice(cursor));
+  return html || '<span class="muted">（暂无文本）</span>';
+}
+
+
+/* =========================================================
+   5. 事件与初始化
+   ========================================================= */
+
+const textarea = document.getElementById('labelText');
+const hint = document.getElementById('hint');
+const results = document.getElementById('results');
+const emptyState = document.getElementById('emptyState');
+const preview = document.getElementById('preview');
+const allergenResults = document.getElementById('allergenResults');
+const additiveResults = document.getElementById('additiveResults');
+const noticeResults = document.getElementById('noticeResults');
+const summary = document.getElementById('summary');
+const toastEl = document.getElementById('toast');
+
+let hasAnalyzed = false;
+let debounceTimer = null;
+let toastTimer = null;
+
+function setHint(text) { hint.textContent = text || ''; }
+
+function toast(message) {
+  toastEl.textContent = message;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+}
+
+function analyze() {
+  const raw = textarea.value;
+  if (!raw.trim()) {
+    setHint('请先粘贴或输入标签文字。');
+    textarea.focus();
+    return;
+  }
+  setHint('');
+  hasAnalyzed = true;
+
+  const matches = matchText(raw);
+  const allergenGroups = groupPositive(matches, 'allergen');
+  const additiveGroups = groupPositive(matches, 'additive');
+  const claimCount = matches.filter(function (m) { return m.negated; }).length;
+
+  const ranges = matches.map(function (m) {
+    let cls = 'allergen';
+    let title = '过敏原命中：' + m.entry.name;
+    if (m.type === 'additive') {
+      cls = 'additive';
+      title = '需关注添加剂：' + m.entry.name;
+    }
+    if (m.negated) {
+      cls = 'claim';
+      title = '声称待核实：' + m.claim + '（不作为阳性命中）';
+    }
+    return {
+      start: m.originalStart,
+      end: m.originalEnd,
+      cls: cls,
+      title: title
+    };
+  });
+
+  preview.innerHTML = renderPreview(raw, ranges);
+  allergenResults.innerHTML = allergenGroups.length
+    ? allergenGroups.map(allergenCard).join('')
+    : '<div class="empty">本次文字匹配未命中词库中的过敏原条目。</div>';
+  additiveResults.innerHTML = additiveGroups.length
+    ? additiveGroups.map(additiveCard).join('')
+    : '<div class="empty">本次文字匹配未命中词库中的需关注添加剂条目。</div>';
+  noticeResults.innerHTML = renderNotices(raw, matches, allergenGroups);
+
+  summary.textContent = '规则匹配结果：过敏原 ' + allergenGroups.length + ' 类；需关注添加剂 ' +
+    additiveGroups.length + ' 项；声称待核实 ' + claimCount + ' 处。均为文字匹配，不代表法规或食用判定。';
+
+  results.hidden = false;
+  emptyState.hidden = true;
+}
+
+function clearAll() {
+  clearTimeout(debounceTimer);
+  if (typeof stopOcr === 'function') stopOcr();
+  if (typeof fileInput !== 'undefined') fileInput.value = '';
+  if (typeof thumbRow !== 'undefined') thumbRow.hidden = true;
+  if (typeof thumb !== 'undefined') thumb.src = '';
+  if (typeof ocrBox !== 'undefined') ocrBox.hidden = true;
+  if (typeof ocrFill !== 'undefined') ocrFill.style.width = '0%';
+  if (typeof ocrPercent !== 'undefined') ocrPercent.textContent = '';
+  if (typeof setOcrMessage === 'function') setOcrMessage('');
+  textarea.value = '';
+  hasAnalyzed = false;
+  results.hidden = true;
+  emptyState.hidden = false;
+  preview.innerHTML = '<span class="muted">（暂无文本）</span>';
+  allergenResults.innerHTML = '';
+  additiveResults.innerHTML = '';
+  noticeResults.innerHTML = '';
+  summary.textContent = '';
+  setHint('');
+  textarea.focus();
+}
+
+document.getElementById('btnAnalyze').addEventListener('click', analyze);
+document.getElementById('btnClear').addEventListener('click', clearAll);
+document.getElementById('btnExample').addEventListener('click', function () {
+  textarea.value = EXAMPLES.basic;
+  analyze();
+  toast('已填入示例标签并分析');
+});
+document.getElementById('btnNegative').addEventListener('click', function () {
+  textarea.value = EXAMPLES.negative;
+  analyze();
+  toast('已填入否定声称示例并分析');
+});
+
+textarea.addEventListener('input', function () {
+  if (!hasAnalyzed) return;
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(analyze, 350);
+});
+
+/* =========================================================
+   6. OCR 流程：canvas 压缩 -> Tesseract.js 本地识别 -> 回填文本框
+   ========================================================= */
+
+const OCR_MAX_SIDE = 1600;
+const OCR_TIMEOUT_MS = 90000;
+
+// CDN 失败时的自动重连：依次换源 + 缓存绕过 + 指数退避
+const ENGINE_SOURCES = [
+  'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+  'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js',
+  'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'
+];
+const ENGINE_RETRY_DELAYS = [1500, 4000, 9000];
+
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const thumbRow = document.getElementById('thumbRow');
+const thumb = document.getElementById('thumb');
+const fileName = document.getElementById('fileName');
+const fileMeta = document.getElementById('fileMeta');
+const ocrBox = document.getElementById('ocrBox');
+const ocrStatus = document.getElementById('ocrStatus');
+const ocrPercent = document.getElementById('ocrPercent');
+const ocrFill = document.getElementById('ocrFill');
+const ocrMessage = document.getElementById('ocrMessage');
+const engineState = document.getElementById('engineState');
+const btnRetryEngine = document.getElementById('btnRetryEngine');
+
+let ocrJob = null;
+let ocrWatchdog = null;
+let ocrTimedOut = false;
+
+let engineAttempt = 0;
+let engineRetryTimer = null;
+let engineLoading = false;
+let pendingOcrBlob = null;
+
+function engineAvailable() {
+  return !!(window.Tesseract && typeof window.Tesseract.recognize === 'function');
+}
+
+function updateEngineState() {
+  if (engineAvailable()) {
+    engineState.textContent = '已就绪（chi_sim+eng，首次识别需下载语言包）';
+    btnRetryEngine.hidden = true;
+    btnRetryEngine.disabled = false;
+  } else if (engineLoading) {
+    engineState.textContent = '正在重新加载 OCR 引擎…';
+    btnRetryEngine.hidden = false;
+    btnRetryEngine.disabled = true;
+  } else if (engineAttempt >= ENGINE_SOURCES.length) {
+    engineState.textContent = '自动重连失败；可点击“重试加载”，或手动粘贴文字';
+    btnRetryEngine.hidden = false;
+    btnRetryEngine.disabled = false;
+  } else {
+    engineState.textContent = '未加载（CDN 不可用或离线）；正在自动重连，也可手动粘贴文字';
+    btnRetryEngine.hidden = false;
+    btnRetryEngine.disabled = false;
+  }
+}
+
+function scheduleEngineRetry(delay) {
+  if (engineAvailable() || engineLoading) return;
+  if (engineAttempt >= ENGINE_SOURCES.length) {
+    updateEngineState();
+    return;
+  }
+  clearTimeout(engineRetryTimer);
+  engineRetryTimer = setTimeout(loadEngine, delay);
+}
+
+function loadEngine() {
+  if (engineAvailable() || engineLoading) return;
+  if (engineAttempt >= ENGINE_SOURCES.length) {
+    updateEngineState();
+    return;
+  }
+  engineLoading = true;
+  updateEngineState();
+
+  const attempt = engineAttempt++;
+  const base = ENGINE_SOURCES[attempt % ENGINE_SOURCES.length];
+  const cacheBust = (attempt > 0 || window.__tessLoadFailed) ? '?retry=' + Date.now() : '';
+  const script = document.createElement('script');
+  script.src = base + cacheBust;
+  script.async = true;
+
+  script.onload = function () {
+    engineLoading = false;
+    clearTimeout(engineRetryTimer);
+    if (engineAvailable()) {
+      updateEngineState();
+      toast('OCR 引擎已加载');
+      if (pendingOcrBlob) {
+        const blob = pendingOcrBlob;
+        pendingOcrBlob = null;
+        runOCR(blob);
+      }
+    } else {
+      scheduleEngineRetry(ENGINE_RETRY_DELAYS[Math.min(attempt, ENGINE_RETRY_DELAYS.length - 1)]);
+    }
+  };
+  script.onerror = function () {
+    engineLoading = false;
+    scheduleEngineRetry(ENGINE_RETRY_DELAYS[Math.min(attempt, ENGINE_RETRY_DELAYS.length - 1)]);
+  };
+  document.head.appendChild(script);
+}
+
+btnRetryEngine.addEventListener('click', function () {
+  engineAttempt = 0;
+  clearTimeout(engineRetryTimer);
+  pendingOcrBlob = null;
+  setOcrMessage('');
+  loadEngine();
+});
+
+function setOcrStatus(text, percent) {
+  ocrBox.hidden = false;
+  ocrStatus.textContent = text;
+  if (typeof percent === 'number') {
+    const p = Math.max(0, Math.min(100, Math.round(percent)));
+    ocrFill.style.width = p + '%';
+    ocrPercent.textContent = p + '%';
+  } else {
+    ocrPercent.textContent = '';
+  }
+}
+
+function setOcrMessage(text, kind) {
+  ocrMessage.textContent = text || '';
+  ocrMessage.className = kind === 'error' ? 'ocr-error' : (kind === 'ok' ? 'ocr-ok' : '');
+}
+
+function stopOcr() {
+  if (ocrWatchdog) { clearTimeout(ocrWatchdog); ocrWatchdog = null; }
+  if (ocrJob && typeof ocrJob.terminate === 'function') {
+    try { ocrJob.terminate(); } catch (e) { /* 忽略终止失败 */ }
+  }
+  ocrJob = null;
+}
+
+function readFileAsDataURL(file) {
+  return new Promise(function (resolve, reject) {
+    const reader = new FileReader();
+    reader.onload = function () { resolve(String(reader.result)); };
+    reader.onerror = function () { reject(new Error('读取图片失败')); };
+    reader.readAsDataURL(file);
+  });
+}
+
+// 图片先画到 canvas，最长边压缩至 1600px，白底 JPEG 输出给 OCR
+function compressToBlob(dataUrl, maxSide) {
+  return new Promise(function (resolve, reject) {
+    const img = new Image();
+    img.onload = function () {
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      canvas.toBlob(function (blob) {
+        if (blob) resolve(blob);
+        else reject(new Error('图片压缩失败'));
+      }, 'image/jpeg', 0.92);
+    };
+    img.onerror = function () { reject(new Error('图片解码失败')); };
+    img.src = dataUrl;
+  });
+}
+
+async function runOCR(blob) {
+  setOcrMessage('');
+  if (!engineAvailable()) {
+    pendingOcrBlob = blob;
+    setOcrStatus('OCR 引擎未加载，正在重试…', null);
+    setOcrMessage('OCR 组件未加载，正在自动重连并重试识别；也可直接手动粘贴标签文字后分析，手动分析不受影响。', 'error');
+    if (!engineLoading) {
+      engineAttempt = 0;
+      clearTimeout(engineRetryTimer);
+      loadEngine();
+    }
+    return;
+  }
+
+  ocrTimedOut = false;
+  setOcrStatus('正在准备识别引擎…', 0);
+  try {
+    ocrJob = window.Tesseract.recognize(blob, 'chi_sim+eng', {
+      logger: function (m) {
+        if (m.status === 'recognizing text') {
+          setOcrStatus('正在识别文字…', (m.progress || 0) * 100);
+        } else if (m.status) {
+          setOcrStatus('加载中：' + m.status, null);
+        }
+      }
+    });
+
+    ocrWatchdog = setTimeout(function () {
+      ocrTimedOut = true;
+      stopOcr();
+      setOcrStatus('识别超时', null);
+      setOcrMessage('识别超时，请手动粘贴标签文字后分析。', 'error');
+    }, OCR_TIMEOUT_MS);
+
+    const result = await ocrJob;
+    if (ocrWatchdog) { clearTimeout(ocrWatchdog); ocrWatchdog = null; }
+    ocrJob = null;
+    if (ocrTimedOut) return;
+
+    const text = result && result.data && result.data.text ? String(result.data.text).trim() : '';
+    if (!text) {
+      setOcrStatus('未识别到文字', null);
+      setOcrMessage('未识别到文字，请手动粘贴标签文字后分析；也可换一张更清晰的图片。', 'error');
+      return;
+    }
+
+    textarea.value = text;
+    setOcrStatus('识别完成，请核对并编辑文字', 100);
+    setOcrMessage('识别完成，已填入下方文本框。OCR 可能有误差，请对照图片核对后再分析。', 'ok');
+    if (hasAnalyzed) {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(analyze, 350);
+    }
+  } catch (err) {
+    if (ocrWatchdog) { clearTimeout(ocrWatchdog); ocrWatchdog = null; }
+    ocrJob = null;
+    if (ocrTimedOut) return;
+    const detail = err && err.message ? err.message : '未知错误';
+    setOcrStatus('识别失败', null);
+    setOcrMessage('OCR 识别失败：' + detail + '。请手动粘贴标签文字后分析，手动分析不受影响。', 'error');
+  }
+}
+
+async function handleFile(file) {
+  if (!file) return;
+  if (!file.type || file.type.indexOf('image/') !== 0) {
+    setOcrMessage('请选择图片文件（JPG / PNG / WEBP）。', 'error');
+    return;
+  }
+  stopOcr();
+  setHint('');
+  setOcrMessage('');
+  fileName.textContent = file.name;
+  fileMeta.textContent = Math.max(1, Math.round(file.size / 1024)) + ' KB · 压缩至最长边 ' + OCR_MAX_SIDE + 'px';
+  thumbRow.hidden = false;
+  try {
+    const dataUrl = await readFileAsDataURL(file);
+    thumb.src = dataUrl;
+    setOcrStatus('正在压缩图片…', 0);
+    const blob = await compressToBlob(dataUrl, OCR_MAX_SIDE);
+    await runOCR(blob);
+  } catch (err) {
+    const detail = err && err.message ? err.message : '未知错误';
+    setOcrStatus('图片处理失败', null);
+    setOcrMessage('图片处理失败：' + detail + '。请手动粘贴标签文字后分析。', 'error');
+  }
+}
+
+dropzone.addEventListener('click', function () { fileInput.click(); });
+dropzone.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    fileInput.click();
+  }
+});
+['dragenter', 'dragover'].forEach(function (type) {
+  dropzone.addEventListener(type, function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    dropzone.classList.add('dragover');
+  });
+});
+['dragleave', 'drop'].forEach(function (type) {
+  dropzone.addEventListener(type, function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    dropzone.classList.remove('dragover');
+  });
+});
+dropzone.addEventListener('drop', function (e) {
+  const files = e.dataTransfer && e.dataTransfer.files;
+  if (files && files.length) handleFile(files[0]);
+});
+fileInput.addEventListener('change', function () {
+  if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+});
+// 防止图片被拖到页面其他位置时浏览器直接打开它
+window.addEventListener('dragover', function (e) { e.preventDefault(); });
+window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+updateEngineState();
+if (!engineAvailable()) scheduleEngineRetry(ENGINE_RETRY_DELAYS[0]);
+</script>
+</body>
+</html>
